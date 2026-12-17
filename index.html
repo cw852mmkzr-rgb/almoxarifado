@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Almoxarifado</title>
+<meta name="description" content="Controle de estoque do almoxarifado: itens com foto, entradas, saídas, prateleiras e relatórios.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://pbxdedltrnnsfihissuq.supabase.co wss://pbxdedltrnnsfihissuq.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2f6b">
+<meta name="apple-mobile-web-app-title" content="Almoxarifado">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--chao:light-dark(#fff,#12161d);--painel:light-dark(#f1f2ef,#1b212b);--tinta:light-dark(#12161d,#eef1f5);--suave:light-dark(#565e6a,#a6afbc);--linha:light-dark(#d8dbd7,#313a48);
+--azul:light-dark(#1f56b5,#4a86e8);--botao:light-dark(#1f56b5,#2f69cc);--faixa:light-dark(#1c4fa8,#143a80);--lado:light-dark(#0f2f6b,#0b1f47);--laranja:#e4601b;--verm:light-dark(#b81c2b,#ff8a8f);--vermf:light-dark(#c01f2e,#b3202d);--foto:light-dark(#e6e8e4,#242c38);
+--cond:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--chao);color:var(--tinta);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+h1{font:800 clamp(38px,5vw,52px)/1 var(--cond);text-wrap:balance}
+h2{font:700 28px/1.1 var(--cond)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg{display:block;flex:none}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+[hidden]{display:none!important}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* estrutura */
+#app{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:100dvh}
+aside{background:var(--lado);color:#fff;position:sticky;top:0;height:100dvh;padding:20px 12px;display:flex;flex-direction:column;gap:24px}
+.marca{display:flex;gap:10px;align-items:center;font:800 27px/1 var(--cond);padding:0 8px}
+aside nav{display:grid;gap:4px}
+aside nav a{display:flex;gap:12px;align-items:center;min-height:46px;padding:0 12px;border-radius:8px;color:#cfdcf5;text-decoration:none;font-weight:500}
+aside nav a:hover{background:#ffffff14}aside nav a[aria-current]{background:#fff;color:#0f2f6b;font-weight:700}
+.bolha{margin-left:auto;background:var(--laranja);color:#1b0f06;font-weight:700;border-radius:99px;padding:0 8px;font-size:14px;line-height:22px}
+#topo{display:flex;gap:12px;align-items:center;padding:12px clamp(16px,3vw,36px);position:sticky;top:0;z-index:5;background:var(--chao);border-bottom:1px solid var(--linha)}
+.busca{position:relative;flex:1;max-width:560px}
+.busca .ic{position:absolute;left:13px;top:12px;color:var(--suave);pointer-events:none}
+.busca input[type=search]:not([type=file]){padding-left:42px}
+.plataforma{display:flex;gap:8px;margin-left:auto;align-items:center}
+.eu{min-width:44px;height:44px;border-radius:22px;padding:0 10px;background:var(--botao);color:#fff;font-weight:700;flex:none}
+#topo{padding-top:max(12px,env(safe-area-inset-top,0px))}
+#entrada{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#entrada .quadro{background:var(--lado);display:grid;place-items:center;padding:32px}#entrada .quadro svg{width:min(520px,100%);height:auto}
+#entrada .lado{display:grid;align-content:center;padding:32px clamp(20px,6vw,88px);gap:22px}#entrada form{display:grid;gap:16px;max-width:400px}#entrada form .b{width:100%}#entrada .lk{justify-self:start}
+.pess{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linha)}.pess select:not([multiple],[size]){width:auto}
+.link{display:flex;gap:8px}
+#aviso{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px clamp(16px,3vw,36px);background:light-dark(#ffe9dc,#43230f);font-weight:500}
+.vista{padding:28px clamp(16px,3vw,36px) 56px;max-width:1300px}
+.cab{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.cab h1{color:var(--tinta)}
+.barra{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center}
+.barra select:not([multiple],[size]){width:auto;max-width:220px;flex:0 1 auto}.barra .busca{flex:1 1 220px;max-width:340px}
+#bx{display:none}
+
+/* controles */
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;text-decoration:none;white-space:nowrap;transition:filter .12s,transform .12s}
+.b:hover{filter:brightness(1.08)}.b:active{transform:scale(.97)}.b:disabled{opacity:.55;cursor:default}
+.azul{background:var(--botao);color:#fff}.lar{background:var(--laranja);color:#1b0f06}.cla{background:var(--painel);color:var(--tinta)}.bra{background:#fff;color:#0f2f6b}.per{background:var(--vermf);color:#fff}.fan{background:#ffffff1f;color:#fff}
+.lk{color:var(--azul);font-weight:600;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.qd{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;background:var(--painel);flex:none}
+input:not([type=file],[type=checkbox]),select,textarea{width:100%;min-height:44px;border:1.5px solid var(--linha);border-radius:8px;background:var(--chao);padding:8px 12px;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--azul);outline:3px solid color-mix(in srgb,var(--azul) 28%,transparent);outline-offset:0}
+textarea{min-height:76px;resize:vertical}
+label,.rot{display:grid;gap:5px;font-weight:600;font-size:15px}label small,.dica{font-weight:400;color:var(--suave);font-size:14px}
+.err{color:var(--verm);font-weight:600;font-size:15px}
+.seg{display:flex;background:var(--painel);border-radius:10px;padding:4px;gap:4px}
+.seg button{flex:1 0 auto;min-height:42px;padding:0 14px;border-radius:7px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg [aria-pressed=true]{background:var(--botao);color:#fff}.seg [aria-pressed=true][data-t=s]{background:var(--laranja);color:#1b0f06}
+
+/* faixa do painel */
+.faixa{background:var(--faixa);color:#fff;padding:30px clamp(16px,3vw,36px) 32px;display:flex;flex-wrap:wrap;gap:26px 48px;align-items:end;justify-content:space-between}
+.faixa>div{display:grid;gap:12px;justify-items:start}
+.emp{font-weight:600;color:#dbe6fb;display:inline-flex;gap:8px;align-items:center;min-height:32px;text-align:left}.emp .ic{width:16px;height:16px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.nums{display:grid;grid-template-columns:repeat(2,auto);gap:14px 36px}
+.nums dt{color:#dbe6fb;font-size:15px}.nums dd{font:700 34px/1.05 var(--cond)}
+
+/* prateleira: montantes azuis, longarinas laranja */
+.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));padding-right:12px}
+.vao{position:relative;padding:0 0 18px 12px;display:flex;flex-direction:column}
+.vao::before,.vao::after{content:"";position:absolute;top:0;bottom:0;width:12px;background:radial-gradient(circle at 6px 7px,light-dark(#0f2f6b,#0b1f47) 2.2px,transparent 2.8px) 0 0/12px 16px,light-dark(#2c63c2,#2a5cb4)}
+.vao::before{left:0}.vao::after{right:-12px}
+.vao .img{aspect-ratio:4/3;background:var(--foto);width:100%;padding:0;overflow:hidden;display:grid;place-items:end center;position:relative}
+.vao .img img{width:100%;height:100%;object-fit:cover;transition:transform .25s}.vao .img:hover img{transform:scale(1.04)}
+.vao .img svg{width:62%;height:auto}
+.viga{background:var(--laranja);height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;box-shadow:inset 0 -5px #b9470d,inset 0 2px #ff8a4a;position:relative;z-index:1;margin:0 -2px}
+.tag{background:#fff;color:#12161d;font:700 17px/21px var(--cond);padding:0 8px;border-radius:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px}
+.st{font-weight:700;font-size:14px;line-height:21px;padding:0 8px;border-radius:2px;background:var(--vermf);color:#fff;margin-bottom:4px;white-space:nowrap}.st.z{background:#12161d}
+.vao .inf{padding:12px 12px 0;display:grid;gap:8px;flex:1;align-content:space-between}
+.vao h3{font-size:16px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vao .pe{display:flex;align-items:end;justify-content:space-between;gap:6px}
+.qt{font:800 36px/.9 var(--cond);white-space:nowrap}.qt small{font:500 15px "Sofia Sans",sans-serif;color:var(--suave);margin-left:4px}
+.mm{display:flex;gap:6px}.mm .qd{width:44px}
+.niv{height:8px;background:var(--linha);border-radius:4px;position:relative}.niv i{display:block;height:100%;border-radius:4px;background:var(--azul);max-width:100%}.niv.b0 i{background:var(--vermf)}.niv b{position:absolute;top:-3px;width:2px;height:14px;background:var(--tinta)}
+.sub{color:var(--suave);font-size:14px}
+.ro .w{display:none!important}
+
+/* prateleiras e armários */
+.moveis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:32px 28px}
+.mv{display:flex;flex-direction:column}
+.mvf{display:block;width:100%;padding:0 12px;position:relative;text-align:left;--mt:light-dark(#2c63c2,#2a5cb4);--fu:light-dark(#0f2f6b,#0b1f47);--vg:var(--laranja);--vs:#b9470d;--vl:#ff8a4a}
+.mvf::before,.mvf::after{content:"";position:absolute;top:0;bottom:-14px;width:12px;background:radial-gradient(circle at 6px 7px,var(--fu) 2.2px,transparent 2.8px) 0 0/12px 16px,var(--mt)}
+.mvf::before{left:0}.mvf::after{right:0}
+.mvf.aco{--mt:light-dark(#7c8691,#6b7683);--fu:transparent;--vg:light-dark(#98a2ad,#85909c);--vs:#5c6671;--vl:#c3cad1;border-top:12px solid light-dark(#7c8691,#6b7683)}
+.mvi{height:112px;background:var(--foto);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:4px;padding:0 8px;overflow:hidden}
+.mvi span{height:72px;overflow:hidden;display:grid;place-items:end center;border-radius:4px 4px 0 0}.mvi img{width:100%;height:100%;object-fit:cover}.mvi svg{width:100%;height:auto}.mvi p{grid-column:1/-1;align-self:center;text-align:center;color:var(--suave)}
+.mvf .viga{height:42px;margin:0 -2px;background:var(--vg);box-shadow:inset 0 -5px var(--vs),inset 0 2px var(--vl)}.mvf .tag{font-size:22px;line-height:27px}
+.mv .pe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 0}.mv .pe strong{font-weight:600;display:block}
+.loc{display:flex;gap:8px}.loc .b{flex:none;padding:0 14px}
+
+/* listas */
+.lin{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linha)}
+.lin>div strong{display:block;font-weight:600;line-height:1.3}
+.mini{width:48px;height:48px;border-radius:6px;background:var(--foto);overflow:hidden;display:grid;place-items:end center;padding:0}.mini img{width:100%;height:100%;object-fit:cover}.mini svg{width:36px;height:auto}
+.delta{font:800 25px/1 var(--cond);display:flex;align-items:center;gap:6px;justify-content:end;white-space:nowrap}.delta .ic{width:18px;height:18px;stroke-width:3}.delta .e{color:var(--azul)}.delta .s{color:var(--laranja)}.delta .a{color:var(--suave)}
+.dir{text-align:right;display:grid;gap:2px;justify-items:end}.dir .lk{min-height:32px;font-size:14px}
+.risc{opacity:.6}.risc .delta{text-decoration:line-through}
+.dia{font:700 21px/1 var(--cond);padding:22px 0 8px;border-bottom:2px solid var(--tinta)}
+.itl{width:100%;text-align:left;grid-template-columns:48px minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) auto}
+.itl:hover{background:var(--painel)}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px;margin-top:40px}
+.duas>section>h2{margin-bottom:12px}
+.hb{display:grid;gap:4px;padding:8px 0}.hb div{display:flex;justify-content:space-between;gap:12px}.hb div span:first-child{overflow-wrap:anywhere}.hb b{font-weight:600;white-space:nowrap}
+.hb i{display:block;height:12px;background:var(--azul);border-radius:0 4px 4px 0;min-width:3px}.hb.s i{background:var(--laranja)}
+
+/* gráfico */
+.graf{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:2px;position:relative}
+.graf button{display:grid;grid-template-rows:84px 1px 84px 24px;padding:0;border-radius:4px;justify-items:center}
+.graf button:hover,.graf button:focus-visible{background:var(--painel)}
+.graf .u{align-self:end;width:min(70%,22px);background:var(--azul);border-radius:4px 4px 0 0}.graf .d{align-self:start;width:min(70%,22px);background:var(--laranja);border-radius:0 0 4px 4px}.graf hr{width:calc(100% + 2px);margin:0;border:0;height:1px;background:var(--suave)}
+.graf span{font-size:13px;color:var(--suave);align-self:end}
+.graf output{position:absolute;top:-6px;transform:translateX(-50%);background:var(--tinta);color:var(--chao);padding:6px 10px;border-radius:6px;font-size:14px;pointer-events:none;white-space:nowrap;z-index:2}
+.leg{display:flex;gap:18px;font-size:14px;margin-bottom:10px}.leg span{display:flex;gap:6px;align-items:center}.leg i{width:12px;height:12px;border-radius:3px}
+
+.vazio{display:grid;justify-items:center;text-align:center;gap:14px;padding:clamp(28px,7vw,72px) 16px}.vazio p{max-width:46ch;color:var(--suave)}.vazio .acoes{justify-content:center}
+.vazio .arte{width:min(420px,86vw);height:auto}
+
+/* janelas */
+dialog{border:0;padding:0;background:var(--chao);color:var(--tinta);width:min(720px,100vw - 24px);max-height:min(92dvh,900px);border-radius:14px;box-shadow:0 24px 70px #0007;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;animation:ab .18s ease-out}
+@keyframes ab{from{opacity:0;transform:translateY(12px)}}
+dialog::backdrop{background:#0a1226a6}
+dialog form{display:contents}
+.dt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 22px;border-bottom:1px solid var(--linha)}
+.dc{padding:20px 22px;overflow-y:auto;display:grid;gap:18px;flex:1;align-content:start}
+.df{padding:14px 22px;border-top:1px solid var(--linha);display:flex;flex-wrap:wrap;gap:10px;justify-content:end;align-items:center}.df .err{flex:1 1 100%}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fotoarea{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:center}
+.solta{aspect-ratio:4/3;background:var(--foto);border:2px dashed var(--suave);border-radius:10px;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:var(--suave);padding:0}.solta img{width:100%;height:100%;object-fit:cover}.solta.tem{border-style:solid;border-color:transparent}.solta .ic{width:34px;height:34px}
+.solta.sobre{border-color:var(--laranja)}
+.fotoarea .acoes{margin:0}.fotoarea>div{display:grid;gap:8px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--azul)}details[open] summary{margin-bottom:8px}
+.sug{border:1.5px solid var(--linha);border-radius:8px;overflow:hidden;margin-top:6px}.sug button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 12px 8px 8px}.sug button:hover,.sug button.foco{background:var(--painel)}
+.ml{display:grid;grid-template-columns:48px minmax(0,1fr) auto 44px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}.ml .err{grid-column:1/-1}
+.ml .cst{grid-column:2/-1;display:flex;align-items:center;gap:10px;font-weight:400}.ml .cst input{width:130px}
+.pass{display:flex;gap:4px}.pass input{width:84px!important;text-align:center;font-weight:700}
+.detalhe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.dfoto{background:var(--foto);aspect-ratio:4/3;display:grid;place-items:end center;overflow:hidden;width:100%}.dfoto img{width:100%;height:100%;object-fit:contain}.dfoto svg{width:60%;height:auto}
+.fatos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px}.fatos dt{color:var(--suave);font-size:14px}.fatos dd{font-weight:600;overflow-wrap:anywhere}
+.qtg{font:800 68px/.9 var(--cond)}.qtg small{font:500 18px "Sofia Sans";color:var(--suave);margin-left:6px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--tinta);color:var(--chao);padding:8px 10px 8px 20px;min-height:52px;border-radius:10px;display:flex;gap:14px;align-items:center;font-weight:600;box-shadow:0 10px 30px #0005;width:max-content;max-width:calc(100vw - 32px);z-index:50;border:0;margin:0;inset-block-start:auto;inset-inline-end:auto;overflow:visible}
+#toast button{min-height:40px;padding:0 12px;text-decoration:underline;font-weight:700}
+#toast:not(:popover-open){display:none}
+
+#atalho-loc{display:none}
+@media(max-width:820px){
+#atalho-loc{display:inline-flex}
+#app{display:block}
+aside{display:none}
+#bx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;background:var(--lado);z-index:6;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+#bx a,#bx button{display:grid;justify-items:center;align-content:center;gap:3px;color:#cfdcf5;font-size:13px;font-weight:600;text-decoration:none;min-height:52px;border-radius:8px;padding:0}
+#bx a[aria-current]{background:#ffffff24;color:#fff}#bx button{background:var(--laranja);color:#1b0f06}
+main{padding-bottom:76px}#toast{bottom:92px}
+.duas{grid-template-columns:minmax(0,1fr)}
+.itl{grid-template-columns:48px minmax(0,1fr) auto}.itl .some{display:none}
+}
+#aviso .b{flex:none}
+@media(max-width:820px){#entrada{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}#entrada .quadro{padding:calc(20px + env(safe-area-inset-top,0px)) 20px 20px}#entrada .quadro svg{width:min(250px,70vw)}#entrada .lado{align-content:start;padding-top:28px}}
+@media(max-width:560px){
+.pess{grid-template-columns:minmax(0,1fr) auto}.pess>div:first-child{grid-column:1/-1}
+.gl{grid-template-columns:minmax(0,1fr)}
+.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.vao .inf{padding:10px 8px 0}.vao .pe{flex-wrap:wrap}.qt{font-size:30px}.viga{padding:0 6px;gap:4px}.tag{font-size:15px;padding:0 5px}.st{padding:0 5px;font-size:13px}
+.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.detalhe{grid-template-columns:minmax(0,1fr)}.fatos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fotoarea{grid-template-columns:120px minmax(0,1fr)}
+dialog{width:100vw;max-width:100vw;max-height:94dvh;margin:auto 0 0;border-radius:14px 14px 0 0}
+dialog.peq{margin:auto;width:calc(100vw - 32px);border-radius:14px}
+.dc{padding:16px}.df{padding:12px 16px}.df .b{flex:1}.dt{padding-left:16px}
+.ml{grid-template-columns:48px minmax(0,1fr) 44px}.ml .pass{grid-column:2/-1;grid-row:2}.ml .cst{grid-column:2/-1}
+.seg button{padding:0 8px}.barra select:not([multiple],[size]){flex:1 1 calc(50% - 5px);width:calc(50% - 5px);max-width:none}#aviso{flex-wrap:nowrap;justify-content:space-between;font-size:15px;line-height:1.35}.barra .busca{flex:1 1 100%;max-width:none}
+.nums{gap:12px 28px}.graf span{font-size:13px}.graf button:nth-child(even) span{visibility:hidden}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="entrada" hidden><div class="quadro" id="e-arte"></div><div class="lado" id="e-lado"></div></div>
+<div id="app" hidden>
+<aside>
+  <div class="marca"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 2h4v30H3zM27 2h4v30h-4z" fill="#6ea0f5"/><path d="M3 14h28v4H3zM3 27h28v4H3z" fill="#e4601b"/><path d="M10 6h8v8h-8zM11 19h6v8h-6zM19 21h6v6h-6z" fill="#fff"/></svg>Almoxarifado</div>
+  <nav aria-label="Principal" id="nav"></nav>
+</aside>
+<main>
+  <div id="topo">
+    <div class="busca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="busca" type="search" placeholder="Buscar item, código ou código de barras" aria-label="Buscar item" autocomplete="off"></div>
+    <div class="plataforma"><button class="eu" id="eu" data-a="conta" aria-label="Minha conta"></button></div>
+  </div>
+  <div id="aviso" role="status" hidden></div>
+  <section id="v-painel"><div class="vazio"><p>Abrindo o almoxarifado…</p></div></section>
+  <section id="v-itens" class="vista" hidden>
+    <div class="cab"><h1>Itens</h1><div class="acoes w"><button class="b cla" data-a="importar">Importar planilha</button><button class="b azul" data-a="novo">Cadastrar item</button></div></div>
+    <a class="b cla" id="atalho-loc" href="#prateleiras" style="margin-bottom:12px">Prateleiras e armários</a>
+    <div class="barra"><select id="f-loc" aria-label="Prateleira ou armário"></select><select id="f-cat" aria-label="Categoria"></select><select id="f-st" aria-label="Situação"><option value="">Situações</option><option value="repor">Para repor</option><option value="zero">Zerados</option><option value="arq">Arquivados</option></select><select id="f-ord" aria-label="Ordenar"><option value="nome">Ordem alfabética</option><option value="local">Por localização</option><option value="menor">Menor saldo primeiro</option><option value="valor">Maior valor primeiro</option></select>
+    <div class="seg" role="group" aria-label="Modo de exibição"><button data-a="modo" data-m="rack">Prateleira</button><button data-a="modo" data-m="lista">Lista</button></div><span class="sub" id="conta"></span></div>
+    <div id="lista-itens"></div>
+  </section>
+  <section id="v-prateleiras" class="vista" hidden>
+    <div class="cab"><h1>Prateleiras e armários</h1><button class="b azul w" data-a="novoloc">Cadastrar prateleira ou armário</button></div>
+    <div id="lista-loc"></div>
+  </section>
+  <section id="v-historico" class="vista" hidden>
+    <div class="cab"><h1>Histórico</h1><button class="b cla" data-a="csvmov">Exportar planilha</button></div>
+    <div class="barra"><div class="busca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="h-q" type="search" placeholder="Item, pessoa, setor ou nota" aria-label="Buscar no histórico"></div><select id="h-t" aria-label="Tipo"><option value="">Todos os tipos</option><option value="e">Entradas</option><option value="s">Saídas</option><option value="a">Contagens</option><option value="x">Estornos</option></select><select id="h-p" aria-label="Período"><option value="0">Todo o período</option><option value="1">Hoje</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option></select></div>
+    <div id="lista-hist"></div>
+  </section>
+  <section id="v-relatorios" class="vista" hidden>
+    <div class="cab"><h1>Relatórios</h1><div class="acoes"><select id="r-p" aria-label="Período" style="width:auto"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option></select><button class="b cla" data-a="csvest">Exportar estoque</button></div></div>
+    <div id="rel"></div>
+  </section>
+</main>
+<nav id="bx" aria-label="Principal"></nav>
+</div>
+
+<dialog id="d-det" aria-label="Detalhes do item"></dialog>
+
+<dialog id="d-item" aria-labelledby="i-tit"><form id="fi" novalidate>
+  <div class="dt"><h2 id="i-tit">Cadastrar item</h2><button type="button" class="qd" data-a="fechar" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dc">
+    <div class="fotoarea"><button type="button" class="solta" id="i-solta" data-a="foto" aria-label="Escolher foto do item"></button><input type="file" id="i-arq" accept="image/*" hidden>
+      <div><span class="rot">Foto do item</span><span class="dica">Tire na hora pelo celular, escolha um arquivo ou arraste a imagem até aqui.</span><div class="acoes"><button type="button" class="b cla" data-a="foto">Escolher foto</button><button type="button" class="lk" data-a="semfoto" id="i-semfoto">Remover</button></div></div></div>
+    <label>Nome do item<input id="i-nome" maxlength="120" autocomplete="off" placeholder="Ex.: Luva de proteção tamanho M"></label>
+    <div class="g3"><label>Código<input id="i-cod" maxlength="40" autocomplete="off"></label><label>Categoria<input id="i-cat" list="l-cat" maxlength="50" placeholder="Ex.: EPI"></label><label>Unidade<select id="i-un"></select></label></div>
+    <div class="g3"><label id="i-sl">Quantidade atual<input id="i-saldo" inputmode="decimal" placeholder="0"></label><label>Estoque mínimo<input id="i-min" inputmode="decimal" placeholder="0"></label><label>Estoque ideal<input id="i-ideal" inputmode="decimal" placeholder="Opcional"></label></div>
+    <div class="g2 gl"><div class="rot"><label for="i-lid">Prateleira ou armário</label><div class="loc"><select id="i-lid"></select><button type="button" class="b cla" data-a="novolocitem">Nova</button></div></div><label>Posição<input id="i-local" list="l-local" maxlength="40" placeholder="Ex.: andar 2, porta esquerda"></label></div>
+    <div class="g2"><label id="i-cl">Custo unitário (R$)<input id="i-custo" inputmode="decimal" placeholder="0,00"></label><label>Fornecedor<input id="i-forn" list="l-forn" maxlength="80"></label></div>
+    <div class="g2"><label>Código de barras<input id="i-barras" maxlength="60" autocomplete="off" placeholder="Passe o leitor aqui"></label><label>Observações<input id="i-desc" maxlength="400"></label></div>
+  </div>
+  <div class="df"><p class="err" id="i-err" role="alert"></p><button type="button" class="b cla" data-a="fechar">Cancelar</button><button class="b azul" id="i-ok">Salvar item</button></div>
+</form></dialog>
+
+<dialog id="d-loc" class="peq" aria-labelledby="o-tit"><form id="fo" novalidate>
+  <div class="dt"><h2 id="o-tit">Cadastrar prateleira ou armário</h2><button type="button" class="qd" data-a="fechar" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dc">
+    <div class="g2"><label>Tipo<select id="o-tipo"></select></label><label>Número ou nome<input id="o-nome" maxlength="40" autocomplete="off" placeholder="Ex.: 1"></label></div>
+    <label id="o-lqtd">Quantas cadastrar<input id="o-qtd" inputmode="numeric" maxlength="2"><small id="o-prev" role="status"></small></label>
+    <label>Onde fica<input id="o-desc" maxlength="120" placeholder="Opcional. Ex.: galpão 2, ao lado da entrada"></label>
+  </div>
+  <div class="df"><p class="err" id="o-err" role="alert"></p><button type="button" class="b cla" data-a="excluirloc" id="o-exc">Excluir</button><button type="button" class="b cla" data-a="fechar">Cancelar</button><button class="b azul" id="o-ok">Salvar</button></div>
+</form></dialog>
+
+<dialog id="d-mov" aria-labelledby="m-tit"><form id="fm" novalidate>
+  <div class="dt"><h2 id="m-tit">Registrar saída</h2><button type="button" class="qd" data-a="fechar" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dc">
+    <div class="seg" role="group" aria-label="Tipo de movimentação" id="m-seg"></div>
+    <p class="dica" id="m-dica"></p>
+    <div><label for="m-busca">Itens</label><input id="m-busca" autocomplete="off" placeholder="Digite o nome ou passe o leitor de código" style="margin-top:5px"><div class="sug" id="m-sug" hidden></div><div id="m-linhas"></div></div>
+    <div class="g2" id="m-campos"><label id="m-lresp">Quem retirou<input id="m-resp" list="l-resp" maxlength="80"></label><label id="m-lsetor">Setor ou destino<input id="m-setor" list="l-setor" maxlength="80"></label><label id="m-lforn">Fornecedor<input id="m-forn" list="l-forn" maxlength="80"></label><label id="m-lnf">Nota fiscal<input id="m-nf" maxlength="60"></label></div>
+    <details id="m-mais"><summary>Data e observação</summary><div class="g2"><label>Data e hora<input id="m-data" type="datetime-local"><small>Em branco, vale o momento em que você registrar.</small></label><label>Observação<input id="m-obs" maxlength="300"></label></div></details>
+  </div>
+  <div class="df"><p class="err" id="m-err" role="alert"></p><button type="button" class="b cla" data-a="fechar">Cancelar</button><button class="b lar" id="m-ok">Registrar saída</button></div>
+</form></dialog>
+
+<dialog id="d-imp" aria-labelledby="p-tit"><form id="fp" novalidate>
+  <div class="dt"><h2 id="p-tit">Importar planilha</h2><button type="button" class="qd" data-a="fechar" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dc"><p>Copie as linhas no Excel ou Google Planilhas, com o cabeçalho, e cole abaixo. Um arquivo .csv também serve.</p>
+  <p class="dica">Colunas aceitas: nome (obrigatória), código, categoria, unidade, quantidade, mínimo, ideal, localização, custo, fornecedor, código de barras, observações.</p>
+  <label>Dados da planilha<textarea id="p-txt" rows="8" wrap="off" placeholder="nome&#9;categoria&#9;quantidade&#9;mínimo"></textarea></label><div><input type="file" id="p-arq" accept=".csv,.txt,text/csv" hidden><button type="button" class="b cla" data-a="csvarq">Escolher arquivo .csv</button></div><div id="p-prev" role="status"></div></div>
+  <div class="df"><p class="err" id="p-err" role="alert"></p><button type="button" class="b cla" data-a="fechar">Cancelar</button><button class="b azul" id="p-ok" disabled>Importar itens</button></div>
+</form></dialog>
+
+<dialog id="d-emp" class="peq" aria-labelledby="e-tit"><form id="fe" novalidate>
+  <div class="dt"><h2 id="e-tit">Nome da empresa</h2></div><div class="dc"><label>Nome que aparece no painel<input id="e-nome" maxlength="80"></label></div>
+  <div class="df"><p class="err" id="e-err" role="alert"></p><button type="button" class="b cla" data-a="fechar">Cancelar</button><button class="b azul">Salvar nome</button></div>
+</form></dialog>
+
+<dialog id="d-conta" class="peq" aria-labelledby="u-tit"><div class="dt"><h2 id="u-tit"></h2><button type="button" class="qd" data-a="fechar" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dc"><p class="sub" id="u-sub"></p><button class="b azul" data-a="equipe" id="u-eq">Equipe e convites</button>
+  <details><summary>Mudar meu nome</summary><form id="fn" novalidate><div style="display:grid;gap:12px"><label>Nome<input id="n-nome" maxlength="80" autocomplete="name"><small>Aparece no histórico em tudo o que você registrar.</small></label><p class="err" id="n-err" role="alert"></p><button class="b cla">Salvar nome</button></div></form></details>
+  <details><summary>Trocar minha senha</summary><form id="fs" novalidate><div style="display:grid;gap:12px"><input type="text" id="s-user" autocomplete="username" hidden><label>Senha nova<input type="password" id="s-nova" autocomplete="new-password" maxlength="72"><small>Pelo menos 8 caracteres.</small></label><p class="err" id="s-err" role="alert"></p><button class="b cla">Trocar senha</button></div></form></details>
+  <button class="b cla" data-a="sair">Sair da conta</button></div></dialog>
+
+<dialog id="d-eq" aria-labelledby="q-tit"><div class="dt"><h2 id="q-tit">Equipe</h2><button type="button" class="qd" data-a="fechar" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dc"><form id="fq" novalidate><div class="g2"><label>Nome da pessoa<input id="q-nome" maxlength="80" autocomplete="off" placeholder="Ex.: Marcos Lima"></label><label>O que ela pode fazer<select id="q-papel"><option value="almoxarife">Registrar e cadastrar</option><option value="leitor">Só consultar</option><option value="admin">Tudo, inclusive a equipe</option></select></label></div><p class="err" id="q-err" role="alert"></p><button class="b azul">Criar convite</button></form>
+  <div id="q-link" hidden><p id="q-txt" style="margin-bottom:8px"></p><div class="link"><input id="q-url" readonly aria-label="Link do convite"><button class="b cla" data-a="copialink">Copiar</button></div></div>
+  <div id="q-lista"></div></div></dialog>
+
+<dialog id="d-conf" class="peq" aria-labelledby="c-tit"><div class="dt"><h2 id="c-tit"></h2></div><div class="dc"><p id="c-txt"></p></div><div class="df"><button class="b cla" id="c-nao">Voltar</button><button class="b per" id="c-sim"></button></div></dialog>
+
+<div id="toast" popover="manual" role="status"><span id="t-txt"></span><button id="t-des" hidden>Desfazer</button></div>
+<datalist id="l-cat"></datalist><datalist id="l-local"></datalist><datalist id="l-forn"></datalist><datalist id="l-resp"></datalist><datalist id="l-setor"></datalist>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>
